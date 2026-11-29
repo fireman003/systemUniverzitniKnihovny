@@ -20,7 +20,14 @@ static void cisloNaText(int cislo, char* buf, size_t size)
 
 static void stavKnihy(const Kniha* k, char* buf, size_t size)
 {
-    snprintf(buf, size, "%s", k->status == Vypujceno ? "vypůjčená" : "dostupná");
+    const ZaznamVypujcky* v = vypujcka_knihy(k->ID);
+
+    if (k->status != Vypujceno)
+        snprintf(buf, size, "dostupná");
+    else if (v != NULL)
+        snprintf(buf, size, "vypůjčená do %02d.%02d.%d", v->do_kdy.den, v->do_kdy.mesic, v->do_kdy.rok);
+    else
+        snprintf(buf, size, "vypůjčená");
 }
 
 static void hlavickaTabulkyKnih(const char* nadpis, int pocet)
@@ -139,14 +146,75 @@ static int smazatKnihu(int idKnihy)
     }
 }
 
+static void pujcitKnihuId(int idKnihy)
+{
+    Kniha* k = najdi_knihu(idKnihy);
+    Ctenar* c;
+    ZaznamVypujcky* v;
+    int idCtenare;
+    char zprava[200];
+
+    if (k == NULL) {
+        uiError("Kniha s tímto ID neexistuje.");
+        return;
+    }
+    if (k->status == Vypujceno) {
+        uiError("Kniha je už vypůjčená.");
+        return;
+    }
+
+    if (!uiReadInt("ID čtenáře", PRVNI_ID_CTENARE, 999999, &idCtenare))
+        return;
+
+    c = najdi_ctenare(idCtenare);
+    if (c == NULL) {
+        uiError("Čtenář s tímto ID neexistuje.");
+        return;
+    }
+
+    if (vytvor_vypujcku(idCtenare, idKnihy) != EV_OK) {
+        uiError("Výpůjčku se nepodařilo vytvořit.");
+        return;
+    }
+
+    v = vypujcka_knihy(idKnihy);
+    snprintf(zprava, sizeof zprava,
+        "Výpůjčka vytvořena.\n\nKniha:  %.30s\nČtenář: %s %s\nVrátit do: %02d.%02d.%d",
+        k->nazev_knihy, c->jmeno, c->prijmeni, v->do_kdy.den, v->do_kdy.mesic, v->do_kdy.rok);
+    uiSuccess(zprava);
+}
+
+static void vratitKnihuId(int idKnihy)
+{
+    Kniha* k = najdi_knihu(idKnihy);
+
+    if (k == NULL) {
+        uiError("Kniha s tímto ID neexistuje.");
+        return;
+    }
+    if (k->status != Vypujceno) {
+        uiError("Kniha není vypůjčená, nelze ji vrátit.");
+        return;
+    }
+    if (!uiConfirm("Opravdu vrátit knihu?"))
+        return;
+
+    if (ukonci_vypujcku(idKnihy) == EV_OK)
+        uiSuccess("Kniha byla vrácena a je opět dostupná.");
+    else
+        uiError("Výpůjčku se nepodařilo ukončit.");
+}
+
 /* ======================== Knihy: detail ======================== */
 
 static void popisKnihy(const Kniha* k, char* buf, size_t size)
 {
+    const ZaznamVypujcky* v = vypujcka_knihy(k->ID);
     char stav[48];
+    int o;
 
     stavKnihy(k, stav, sizeof stav);
-    snprintf(buf, size,
+    o = snprintf(buf, size,
         "ID:           %d\n"
         "Název:        %s\n"
         "Autor:        %s\n"
@@ -157,13 +225,16 @@ static void popisKnihy(const Kniha* k, char* buf, size_t size)
         "Stav:         %s",
         k->ID, k->nazev_knihy, k->nazev_autora, k->zanr[0] ? k->zanr : "-",
         k->pocet_stran, k->datum_vydani.rok, stav);
+
+    if (v != NULL && o > 0 && (size_t)o < size)
+        snprintf(buf + o, size - o, "\nČtenář (ID): %d", v->id_ctenare);
 }
 
 static void detailKnihy(Session* s, int idKnihy)
 {
-    enum { UPRAVIT, SMAZAT, ZPET };
-    const char* volby[3];
-    int akce[3];
+    enum { UPRAVIT, SMAZAT, PUJCIT, VRATIT, ZPET };
+    const char* volby[5];
+    int akce[5];
     char popis[512];
 
     for (;;) {
@@ -178,6 +249,10 @@ static void detailKnihy(Session* s, int idKnihy)
             volby[n] = "Upravit knihu"; akce[n++] = UPRAVIT;
             volby[n] = "Smazat knihu";  akce[n++] = SMAZAT;
         }
+        if (s->role == ROLE_KNIHOVNIK) {
+            volby[n] = "Půjčit knihu";  akce[n++] = PUJCIT;
+            volby[n] = "Vrátit knihu";  akce[n++] = VRATIT;
+        }
         volby[n] = "Zpět"; akce[n++] = ZPET;
 
         int sel = uiChoice("Detail knihy", popis, volby, n);
@@ -187,6 +262,8 @@ static void detailKnihy(Session* s, int idKnihy)
         switch (akce[sel]) {
         case UPRAVIT: upravitKnihu(idKnihy); break;
         case SMAZAT:  if (smazatKnihu(idKnihy)) return; break;
+        case PUJCIT:  pujcitKnihuId(idKnihy); break;
+        case VRATIT:  vratitKnihuId(idKnihy); break;
         }
     }
 }
@@ -255,4 +332,22 @@ void hledatKnihu(Session* s)
             return;
         detailKnihy(s, nalez[sel]->ID);
     }
+}
+
+void pujcitKnihu(Session* s)
+{
+    int idKnihy;
+    (void)s;
+
+    if (uiReadInt("ID knihy", 1, 999999, &idKnihy))
+        pujcitKnihuId(idKnihy);
+}
+
+void vratitKnihu(Session* s)
+{
+    int idKnihy;
+    (void)s;
+
+    if (uiReadInt("ID knihy", 1, 999999, &idKnihy))
+        vratitKnihuId(idKnihy);
 }

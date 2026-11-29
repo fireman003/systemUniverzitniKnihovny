@@ -146,3 +146,72 @@ Ctenar* najdi_ctenare(int id)
             return &ctenari[i];
     return NULL;
 }
+
+/* ======================== Výpůjčky ======================== */
+
+static Datum datum_za_dni(int dni)
+{
+    time_t t = time(NULL) + (time_t)dni * 24 * 60 * 60;
+    struct tm* tm = localtime(&t);
+    Datum d;
+
+    d.den = tm->tm_mday;
+    d.mesic = tm->tm_mon + 1;
+    d.rok = tm->tm_year + 1900;
+    return d;
+}
+
+int vytvor_vypujcku(int id_ctenare, int id_knihy)
+{
+    Kniha* k = najdi_knihu(id_knihy);
+    ZaznamVypujcky* v;
+
+    if (k == NULL || najdi_ctenare(id_ctenare) == NULL)
+        return EV_NENALEZENO;
+    if (k->status == Vypujceno)
+        return EV_VYPUJCENA;
+    if (pocet_vypujcek >= MAX_VYPUJCEK)
+        return EV_PLNO;
+
+    v = &vypujcky[pocet_vypujcek++];
+    v->id_knihy = id_knihy;
+    v->id_ctenare = id_ctenare;
+    v->od = datum_za_dni(0);
+    v->do_kdy = datum_za_dni(DNU_VYPUJCKY);
+    v->aktivni = 1;
+
+    k->status = Vypujceno;
+    return EV_OK;
+}
+
+int ukonci_vypujcku(int id_knihy)
+{
+    ZaznamVypujcky* v = vypujcka_knihy(id_knihy);
+    Kniha* k = najdi_knihu(id_knihy);
+
+    if (v == NULL)
+        return EV_NEVYPUJCENA;
+
+    v->aktivni = 0;
+    if (k != NULL)
+        k->status = V_knihovne;
+    return EV_OK;
+}
+
+ZaznamVypujcky* vypujcka_knihy(int id_knihy)
+{
+    for (int i = 0; i < pocet_vypujcek; i++)
+        if (vypujcky[i].aktivni && vypujcky[i].id_knihy == id_knihy)
+            return &vypujcky[i];
+    return NULL;
+}
+
+int vypujcky_ctenare(int id_ctenare, ZaznamVypujcky* vysledky[], int max)
+{
+    int n = 0;
+
+    for (int i = 0; i < pocet_vypujcek && n < max; i++)
+        if (vypujcky[i].aktivni && vypujcky[i].id_ctenare == id_ctenare)
+            vysledky[n++] = &vypujcky[i];
+    return n;
+}
