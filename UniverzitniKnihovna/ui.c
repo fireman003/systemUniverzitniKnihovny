@@ -528,6 +528,7 @@ static int registerScreen(Session* s)
 {
     Ctenar c = { 0 };
     char telefon[10] = "";
+    char err[100] = "";
     char zprava[160];
     FormField f[4] = {
         { "Jméno",    c.jmeno,    sizeof c.jmeno,    FIELD_TEXT,   0 },
@@ -536,9 +537,22 @@ static int registerScreen(Session* s)
         { "Telefon",  telefon,    sizeof telefon,    FIELD_NUMBER, 1 }
     };
 
-    if (!uiForm("Registrace čtenáře", f, 4, NULL))
-        return 0;
-    c.telefon = atoi(telefon);
+    for (;;) {
+        if (!uiForm("Registrace čtenáře", f, 4, err[0] ? err : NULL))
+            return 0;
+
+        c.telefon = atoi(telefon);
+
+        const char* chyba = kontrola_ctenare(&c);
+        if (chyba == NULL)
+            break;
+        snprintf(err, sizeof err, "%s", chyba);
+
+        if (c.email[0] != '\0' && strchr(c.email, '@') == NULL)
+            c.email[0] = '\0';
+        else
+            telefon[0] = '\0';
+    }
 
     int id = pridej_ctenare(&c);
     if (id <= 0) {

@@ -11,8 +11,8 @@ typedef struct
 
 typedef enum
 {
-	Rezervovano,
-	Nerezervovano
+	Nerezervovano,
+	Rezervovano
 } Rezervace;
 
 typedef struct

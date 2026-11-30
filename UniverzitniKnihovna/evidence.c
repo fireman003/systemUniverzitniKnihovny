@@ -93,13 +93,16 @@ int uprav_knihu(const Kniha* k)
 {
     Kniha* puvodni = najdi_knihu(k->ID);
     Status stav;
+    Rezervace rezervace;
 
     if (puvodni == NULL)
         return EV_NENALEZENO;
 
     stav = puvodni->status;
+    rezervace = puvodni->je_rezervovano;
     *puvodni = *k;
     puvodni->status = stav;
+    puvodni->je_rezervovano = rezervace;
     return EV_OK;
 }
 
@@ -111,6 +114,8 @@ int smaz_knihu(int id)
 
         if (knihy[i].status == Vypujceno)
             return EV_VYPUJCENA;
+        if (knihy[i].je_rezervovano == Rezervovano)
+            return EV_REZERVOVANA;
 
         for (int j = i; j < pocet_knih - 1; j++)
             knihy[j] = knihy[j + 1];
@@ -121,6 +126,18 @@ int smaz_knihu(int id)
 }
 
 /* ======================== Čtenáři ======================== */
+const char* kontrola_ctenare(const Ctenar* c)
+{
+    if (c->jmeno[0] == '\0')
+        return "Jméno nesmí být prázdné";
+    if (c->prijmeni[0] == '\0')
+        return "Příjmení nesmí být prázdné";
+    if (c->email[0] != '\0' && strchr(c->email, '@') == NULL)
+        return "E-mail musí obsahovat @";
+    if (c->telefon < 0)
+        return "Telefon nesmí být záporný";
+    return NULL;
+}
 
 int pridej_ctenare(Ctenar* c)
 {
@@ -147,6 +164,60 @@ Ctenar* najdi_ctenare(int id)
     return NULL;
 }
 
+int hledej_ctenare(const char* text, Ctenar* vysledky[], int max)
+{
+    int n = 0;
+
+    for (int i = 0; i < pocet_ctenaru && n < max; i++)
+        if (strstr(ctenari[i].jmeno, text) != NULL ||
+            strstr(ctenari[i].prijmeni, text) != NULL)
+            vysledky[n++] = &ctenari[i];
+    return n;
+}
+
+int vsichni_ctenari(Ctenar* vysledky[], int max)
+{
+    int n = 0;
+
+    for (int i = 0; i < pocet_ctenaru && n < max; i++)
+        vysledky[n++] = &ctenari[i];
+    return n;
+}
+
+int uprav_ctenare(const Ctenar* c)
+{
+    Ctenar* puvodni = najdi_ctenare(c->ID);
+
+    if (puvodni == NULL)
+        return EV_NENALEZENO;
+
+    snprintf(puvodni->jmeno, sizeof puvodni->jmeno, "%s", c->jmeno);
+    snprintf(puvodni->prijmeni, sizeof puvodni->prijmeni, "%s", c->prijmeni);
+    snprintf(puvodni->email, sizeof puvodni->email, "%s", c->email);
+    puvodni->telefon = c->telefon;
+    return EV_OK;
+}
+
+int smaz_ctenare(int id)
+{
+    ZaznamVypujcky* jeho[1];
+
+    if (vypujcky_ctenare(id, jeho, 1) > 0)
+        return EV_MA_VYPUJCKY;
+    zrus_rezervaci(id);
+
+    for (int i = 0; i < pocet_ctenaru; i++) {
+        if (ctenari[i].ID != id)
+            continue;
+
+        for (int j = i; j < pocet_ctenaru - 1; j++)
+            ctenari[j] = ctenari[j + 1];
+        pocet_ctenaru--;
+        return EV_OK;
+    }
+    return EV_NENALEZENO;
+}
+
 /* ======================== Výpůjčky ======================== */
 
 static Datum datum_za_dni(int dni)
@@ -170,6 +241,12 @@ int vytvor_vypujcku(int id_ctenare, int id_knihy)
         return EV_NENALEZENO;
     if (k->status == Vypujceno)
         return EV_VYPUJCENA;
+    if (k->je_rezervovano == Rezervovano) {
+        Ctenar* r = rezervujici_knihy(id_knihy);
+        if (r != NULL && r->ID != id_ctenare)
+            return EV_REZERVOVANA;
+        zrus_rezervaci(id_ctenare);
+    }
     if (pocet_vypujcek >= MAX_VYPUJCEK)
         return EV_PLNO;
 
@@ -214,4 +291,56 @@ int vypujcky_ctenare(int id_ctenare, ZaznamVypujcky* vysledky[], int max)
         if (vypujcky[i].aktivni && vypujcky[i].id_ctenare == id_ctenare)
             vysledky[n++] = &vypujcky[i];
     return n;
+}
+
+/* ======================== Rezervace ======================== */
+
+Ctenar* rezervujici_knihy(int id_knihy)
+{
+    for (int i = 0; i < pocet_ctenaru; i++)
+        if (ctenari[i].rezervovane_knihy.ID == id_knihy)
+            return &ctenari[i];
+    return NULL;
+}
+
+int rezervuj_knihu(int id_ctenare, int id_knihy)
+{
+    Kniha* k = najdi_knihu(id_knihy);
+    Ctenar* c = najdi_ctenare(id_ctenare);
+    ZaznamVypujcky* v;
+
+    if (k == NULL || c == NULL)
+        return EV_NENALEZENO;
+    if (k->status != Vypujceno)
+        return EV_NEVYPUJCENA;
+    if (k->je_rezervovano == Rezervovano)
+        return EV_REZERVOVANA;
+    if (c->rezervovane_knihy.ID != 0)
+        return EV_MA_REZERVACI;
+
+    v = vypujcka_knihy(id_knihy);
+    if (v != NULL && v->id_ctenare == id_ctenare)
+        return EV_UZ_MA_KNIHU;
+
+    c->rezervovane_knihy.ID = id_knihy;
+    if (v != NULL)
+        c->rezervovane_knihy.Rezervovano_pro_den = v->do_kdy;
+    k->je_rezervovano = Rezervovano;
+    return EV_OK;
+}
+
+int zrus_rezervaci(int id_ctenare)
+{
+    Ctenar* c = najdi_ctenare(id_ctenare);
+    Kniha* k;
+
+    if (c == NULL || c->rezervovane_knihy.ID == 0)
+        return EV_NENALEZENO;
+
+    k = najdi_knihu(c->rezervovane_knihy.ID);
+    if (k != NULL)
+        k->je_rezervovano = Nerezervovano;
+
+    c->rezervovane_knihy.ID = 0;
+    return EV_OK;
 }

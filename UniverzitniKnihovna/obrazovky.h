@@ -17,5 +17,6 @@ void prehledCtenaru(Session* s);
 void hledatCtenare(Session* s);
 void vypujckyCtenare(Session* s);
 void mojeVypujcky(Session* s);
+void mojeRezervace(Session* s);
 
 #endif

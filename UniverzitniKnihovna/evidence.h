@@ -10,6 +10,9 @@
 #define EV_VYPUJCENA    -3
 #define EV_NEVYPUJCENA  -4
 #define EV_MA_VYPUJCKY  -5
+#define EV_REZERVOVANA  -6
+#define EV_MA_REZERVACI -7
+#define EV_UZ_MA_KNIHU  -8
 
 typedef struct
 {
@@ -53,5 +56,10 @@ int             vytvor_vypujcku(int id_ctenare, int id_knihy);
 int             ukonci_vypujcku(int id_knihy);
 ZaznamVypujcky* vypujcka_knihy(int id_knihy);
 int             vypujcky_ctenare(int id_ctenare, ZaznamVypujcky* vysledky[], int max);
+
+/* Rezervace */
+Ctenar* rezervujici_knihy(int id_knihy);
+int     rezervuj_knihu(int id_ctenare, int id_knihy);
+int     zrus_rezervaci(int id_ctenare);
 
 #endif
