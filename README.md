@@ -25,3 +25,5 @@ Vývojový deník
 29.11. - Jakub Lhota - upravení uloziste.c, aby bylo kompatibilní s uloziste.h a předělání načítání knih,aby se ukládaly do pole knih. Další drobné úpravy zbytku ukládání podle uloziste.h 
 
 29.11. - Marek Havel - Výpůjčky: půjčení a vrácení knihy (z detailu i podle ID), kontrola dostupnosti a existence čtenáře, datum vrácení +30 dní.
+
+30.11. - Marek Havel - Obrazovky pro čtenáře (přidání, přehled, hledání, detail, úprava, smazání, výpůjčky čtenáře, moje výpůjčky). Rezervace vypůjčených knih. Kontrola e-mailu při registraci. Problém byl, že nové knihy byly rovnou rezervované kvůli pořadí v enumu, vyřešeno prohozením.
