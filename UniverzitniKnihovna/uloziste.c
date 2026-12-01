@@ -41,11 +41,7 @@ int uloz_knihy(Kniha pole_knih[], int pocet_knih, const char* nazev_souboru)
 
 
     fclose(fptr);
-
     uiSuccess("Knihy byly uspesne ulozeny.");
-    return 1;
-
-
     return 1;
 }
 
@@ -185,7 +181,6 @@ int uloz_ctenare(Ctenar pole_ctenaru[], int pocet_ctenaru, int pocet_knih, const
     }
 
     fclose(fptr);
-
     uiSuccess("Ctenari byli uspesne ulozeni.");
     return 1;
 }
