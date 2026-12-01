@@ -69,8 +69,12 @@ typedef struct
 
 
 int uloz_knihy(Kniha pole_knih[], int pocet_knih, const char* nazev_souboru);
-int nacti_knihovniky(Knihovnik pole_knihovniku[]);
-int uloz_ctenare(Ctenar pole_ctenaru[], int pocet_ctenaru, int pocet_knih, const char* nazev_souboru);
 int nacti_knihy(Kniha pole_knih[], int max_knih, const char* nazev_souboru);
+
+int uloz_knihovniky(Knihovnik pole_knihovniku[], int pocet_knihovniku, const char* nazev_souboru);
+int nacti_knihovniky(Knihovnik pole_knihovniku[], const char* nazev_souboru);
+
+int uloz_ctenare(Ctenar pole_ctenaru[], int pocet_ctenaru, int pocet_knih, const char* nazev_souboru);
+int nacti_ctenare(Ctenar pole_ctenaru[], int max_ctenaru, const char* nazev_souboru);
 
 #endif // Defstruct
