@@ -29,3 +29,5 @@ Vývojový deník
 30.11. - Marek Havel - Obrazovky pro čtenáře (přidání, přehled, hledání, detail, úprava, smazání, výpůjčky čtenáře, moje výpůjčky). Rezervace vypůjčených knih. Kontrola e-mailu při registraci. Problém byl, že nové knihy byly rovnou rezervované kvůli pořadí v enumu, vyřešeno prohozením.
 
 1.12. - Marek Havel - Přehled knih podle dostupnosti pro vedoucího. Ukládání a načítání výpůjček a čtenářů, data se ukládají po každé akci a načtou se při spuštění.
+
+1.12. - Jakub Lhota - Velké zpřehlednění kódu. Znovu přidání načítání čtenářů a ukládání knihovníků, které někam někdy zmizelo. Nahrazeny všechny printf zprávy při erroru a úspěšném ukládání a načítání, za Markovy uiError a uiSuccess zprávy.
