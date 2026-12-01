@@ -27,3 +27,5 @@ Vývojový deník
 29.11. - Marek Havel - Výpůjčky: půjčení a vrácení knihy (z detailu i podle ID), kontrola dostupnosti a existence čtenáře, datum vrácení +30 dní.
 
 30.11. - Marek Havel - Obrazovky pro čtenáře (přidání, přehled, hledání, detail, úprava, smazání, výpůjčky čtenáře, moje výpůjčky). Rezervace vypůjčených knih. Kontrola e-mailu při registraci. Problém byl, že nové knihy byly rovnou rezervované kvůli pořadí v enumu, vyřešeno prohozením.
+
+1.12. - Marek Havel - Přehled knih podle dostupnosti pro vedoucího. Ukládání a načítání výpůjček a čtenářů, data se ukládají po každé akci a načtou se při spuštění.
