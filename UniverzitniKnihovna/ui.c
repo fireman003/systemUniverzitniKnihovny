@@ -561,6 +561,7 @@ static int registerScreen(Session* s)
     }
 
     overId(s, id);
+    evidence_uloz();
     snprintf(zprava, sizeof zprava,
         "Registrace proběhla úspěšně.\n\nVaše ID: %d\nTímto ID se budete přihlašovat.", id);
     uiSuccess(zprava);
@@ -616,8 +617,10 @@ void uiRunMenu(const char* title, const MenuItem* items, size_t count,
         if (sel < 0 || sel == n || gEof)
             return;
 
-        if (visible[sel]->action != NULL)
+        if (visible[sel]->action != NULL) {
             visible[sel]->action(s);
+            evidence_uloz();
+        }
         else
             uiMessage("Info", "Tato funkce zatím není hotová.");
 

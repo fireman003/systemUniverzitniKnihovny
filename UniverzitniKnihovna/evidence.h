@@ -33,6 +33,9 @@ extern int            pocet_vypujcek;
 int evidence_nacti(void);
 int evidence_uloz(void);
 
+int uloz_vypujcky(void);
+int nacti_vypujcky(void);
+
 /* Knihy */
 const char* kontrola_knihy(const Kniha* k);
 int    pridej_knihu(Kniha* k);

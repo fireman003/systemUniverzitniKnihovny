@@ -72,7 +72,7 @@ static void pripravFormularKnihy(FormularKnihy* f, Kniha* k)
     FormField p[5] = {
         { "Název",       k->nazev_knihy,  sizeof k->nazev_knihy,  FIELD_TEXT,   0 },
         { "Autor",       k->nazev_autora, sizeof k->nazev_autora, FIELD_TEXT,   0 },
-        { "Žánr",        k->zanr,         sizeof k->zanr,         FIELD_TEXT,   1 },
+        { "Žánr",        k->zanr,         sizeof k->zanr,         FIELD_TEXT,   0 },
         { "Počet stran", f->stran,        sizeof f->stran,        FIELD_NUMBER, 1 },
         { "Rok vydání",  f->rok,          sizeof f->rok,          FIELD_NUMBER, 0 }
     };
@@ -684,4 +684,39 @@ void mojeRezervace(Session* s)
 
     if (uiChoice("Moje rezervace", popis, volby, 2) == 0)
         zrusitRezervaci(s);
+}
+
+static int porovnejDostupnost(const void* a, const void* b)
+{
+    const Kniha* x = *(Kniha* const*)a;
+    const Kniha* y = *(Kniha* const*)b;
+    int vx = x->status == Vypujceno;
+    int vy = y->status == Vypujceno;
+
+    if (vx != vy)
+        return vx - vy;
+    return x->ID - y->ID;
+}
+
+void prehledDostupnosti(Session* s)
+{
+    static Kniha* seznam[MAX_KNIH];
+    char nadpis[120];
+    int vypujcenych = 0;
+    (void)s;
+
+    int n = vsechny_knihy(seznam, MAX_KNIH);
+    if (n == 0) {
+        uiMessage("Přehled knih", "V evidenci nejsou žádné knihy.");
+        return;
+    }
+
+    for (int i = 0; i < n; i++)
+        if (seznam[i]->status == Vypujceno)
+            vypujcenych++;
+
+    qsort(seznam, n, sizeof seznam[0], porovnejDostupnost);
+    snprintf(nadpis, sizeof nadpis, "Knihy podle dostupnosti - dostupných %d, vypůjčených %d",
+        n - vypujcenych, vypujcenych);
+    vypisTabulkuKnih(nadpis, seznam, n);
 }

@@ -344,3 +344,46 @@ int zrus_rezervaci(int id_ctenare)
     c->rezervovane_knihy.ID = 0;
     return EV_OK;
 }
+
+/* ======================== Ukládání výpůjček ======================== */
+
+int uloz_vypujcky(void)
+{
+    FILE* f = fopen(SOUBOR_VYPUJCEK, "w");
+    if (f == NULL)
+        return 0;
+
+    for (int i = 0; i < pocet_vypujcek; i++) {
+        ZaznamVypujcky* v = &vypujcky[i];
+        fprintf(f, "%d;%d;%d;%d;%d;%d;%d;%d;%d\n",
+            v->id_knihy, v->id_ctenare,
+            v->od.den, v->od.mesic, v->od.rok,
+            v->do_kdy.den, v->do_kdy.mesic, v->do_kdy.rok,
+            v->aktivni);
+    }
+
+    fclose(f);
+    return 1;
+}
+
+int nacti_vypujcky(void)
+{
+    FILE* f = fopen(SOUBOR_VYPUJCEK, "r");
+    if (f == NULL)
+        return 1;
+
+    pocet_vypujcek = 0;
+    while (pocet_vypujcek < MAX_VYPUJCEK) {
+        ZaznamVypujcky* v = &vypujcky[pocet_vypujcek];
+        if (fscanf(f, "%d;%d;%d;%d;%d;%d;%d;%d;%d\n",
+            &v->id_knihy, &v->id_ctenare,
+            &v->od.den, &v->od.mesic, &v->od.rok,
+            &v->do_kdy.den, &v->do_kdy.mesic, &v->do_kdy.rok,
+            &v->aktivni) != 9)
+            break;
+        pocet_vypujcek++;
+    }
+
+    fclose(f);
+    return 1;
+}

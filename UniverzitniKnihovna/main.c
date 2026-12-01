@@ -2,6 +2,7 @@
 
 #include "ui.h"
 #include "obrazovky.h"
+#include "evidence.h"
 
 static const MenuItem MENU_CTENARI[] = {
     { "Přidat čtenáře",   pridatCtenare,   ROLE_KNIHOVNIK },
@@ -23,7 +24,8 @@ static const MenuItem HLAVNI_MENU[] = {
     { "Vrátit knihu",       vratitKnihu, ROLE_KNIHOVNIK },
     { "Čtenáři",            menuCtenari,  ROLE_KNIHOVNIK },
     { "Moje výpůjčky",      mojeVypujcky, ROLE_CTENAR },
-    { "Moje rezervace", mojeRezervace, ROLE_CTENAR }
+    { "Moje rezervace", mojeRezervace, ROLE_CTENAR },
+    { "Přehled podle dostupnosti", prehledDostupnosti, ROLE_VEDOUCI },
 };
 
 int main(void)
@@ -31,6 +33,9 @@ int main(void)
     Session s;
 
     uiInit();
+
+    if (!evidence_nacti())
+        uiError("Nepodařilo se načíst data ze souborů.");
 
     while (uiLogin(&s))
         uiRunMenu("Hlavní menu", HLAVNI_MENU, sizeof HLAVNI_MENU / sizeof HLAVNI_MENU[0],
