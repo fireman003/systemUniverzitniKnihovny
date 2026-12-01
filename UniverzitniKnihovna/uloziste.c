@@ -83,6 +83,7 @@ int nacti_knihy(Kniha pole_knih[], int max_knih, const char* nazev_souboru)
     }
 
     fclose(fptr);
+    uiSuccess("Knihy byly uspesne nacteny.");
     return i;
 
 }
