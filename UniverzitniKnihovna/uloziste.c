@@ -3,7 +3,7 @@
 #include <stdio.h>
 
 #include "../uloziste.h"
-#include "../ui.h"
+#include "ui.h"
 
 
 
