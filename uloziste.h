@@ -18,6 +18,8 @@ typedef enum
 typedef struct
 {
 	int ID;
+	int	ID_knihy;
+	int ID_ctenare;
 	Datum Rezervovano_pro_den;
 } Rezervovana;
 
@@ -42,6 +44,8 @@ typedef struct
 typedef struct 
 {
 	int ID;
+	int ID_knihy;
+	int ID_ctenare;
 	Datum vypujceno_od;
 	Datum vypujceno_do;
 } Vypujcka;
