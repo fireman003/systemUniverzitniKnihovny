@@ -41,7 +41,7 @@ int uloz_knihy(Kniha pole_knih[], int pocet_knih, const char* nazev_souboru)
 
 
     fclose(fptr);
-    uiSuccess("Knihy byly uspesne ulozeny.");
+    
     return 1;
 }
 
@@ -79,7 +79,7 @@ int nacti_knihy(Kniha pole_knih[], int max_knih, const char* nazev_souboru)
     }
 
     fclose(fptr);
-    uiSuccess("Knihy byly uspesne nacteny.");
+    
     return i;
 
 }
@@ -111,7 +111,7 @@ int uloz_knihovniky(Knihovnik pole_knihovniku[], int pocet_knihovniku, const cha
     }
 
     fclose(fptr);
-    uiSuccess("Knihovnici byli uspesne ulozeni.");
+    
     return 1;
 }
 
@@ -139,7 +139,7 @@ int nacti_knihovniky(Knihovnik pole_knihovniku[], const char* nazev_souboru)
     }
 
     fclose(fptr);
-    uiSuccess("Knihovnici byli uspesne nacteni.");
+    
     return i;
 }
 
@@ -181,7 +181,7 @@ int uloz_ctenare(Ctenar pole_ctenaru[], int pocet_ctenaru, int pocet_knih, const
     }
 
     fclose(fptr);
-    uiSuccess("Ctenari byli uspesne ulozeni.");
+    
     return 1;
 }
 
@@ -220,6 +220,6 @@ int nacti_ctenare(Ctenar pole_ctenaru[], int max_ctenaru, const char* nazev_soub
     }
 
     fclose(fptr);
-    uiSuccess("Ctenari byli uspesne nacteni.");
+    
     return i;
 }
