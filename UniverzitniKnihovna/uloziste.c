@@ -160,13 +160,15 @@ int uloz_ctenare(Ctenar pole_ctenaru[], int pocet_ctenaru, int pocet_knih, const
 
     for (int i = 0; i < pocet_ctenaru; i++)
     {
-        fprintf(fptr, "%d;%s;%s;%s;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d\n",
+        fprintf(fptr, "%d;%s;%s;%s;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d\n",
             pole_ctenaru[i].ID,
             pole_ctenaru[i].jmeno,
             pole_ctenaru[i].prijmeni,
             pole_ctenaru[i].email,
             pole_ctenaru[i].telefon,
             pole_ctenaru[i].vypujcene_knihy.ID,
+            pole_ctenaru[i].vypujcene_knihy.ID_knihy,
+            pole_ctenaru[i].vypujcene_knihy.ID_ctenare,
             pole_ctenaru[i].vypujcene_knihy.vypujceno_od.den,
             pole_ctenaru[i].vypujcene_knihy.vypujceno_od.mesic,
             pole_ctenaru[i].vypujcene_knihy.vypujceno_od.rok,
@@ -174,6 +176,8 @@ int uloz_ctenare(Ctenar pole_ctenaru[], int pocet_ctenaru, int pocet_knih, const
             pole_ctenaru[i].vypujcene_knihy.vypujceno_do.mesic,
             pole_ctenaru[i].vypujcene_knihy.vypujceno_do.rok,
             pole_ctenaru[i].rezervovane_knihy.ID,
+            pole_ctenaru[i].rezervovane_knihy.ID_knihy,
+            pole_ctenaru[i].rezervovane_knihy.ID_ctenare,
             pole_ctenaru[i].rezervovane_knihy.Rezervovano_pro_den.den,
             pole_ctenaru[i].rezervovane_knihy.Rezervovano_pro_den.mesic,
             pole_ctenaru[i].rezervovane_knihy.Rezervovano_pro_den.rok
@@ -181,7 +185,6 @@ int uloz_ctenare(Ctenar pole_ctenaru[], int pocet_ctenaru, int pocet_knih, const
     }
 
     fclose(fptr);
-    
     return 1;
 }
 
@@ -198,13 +201,15 @@ int nacti_ctenare(Ctenar pole_ctenaru[], int max_ctenaru, const char* nazev_soub
     }
 
     int i = 0;
-    while (i < max_ctenaru && fscanf(fptr, "%d;%49[^;];%49[^;];%49[^;];%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d\n",
+    while (i < max_ctenaru && fscanf(fptr, "%d;%49[^;];%49[^;];%49[^;];%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d\n",
         &pole_ctenaru[i].ID,
         pole_ctenaru[i].jmeno,
         pole_ctenaru[i].prijmeni,
         pole_ctenaru[i].email,
         &pole_ctenaru[i].telefon,
         &pole_ctenaru[i].vypujcene_knihy.ID,
+        &pole_ctenaru[i].vypujcene_knihy.ID_knihy,
+        &pole_ctenaru[i].vypujcene_knihy.ID_ctenare,
         &pole_ctenaru[i].vypujcene_knihy.vypujceno_od.den,
         &pole_ctenaru[i].vypujcene_knihy.vypujceno_od.mesic,
         &pole_ctenaru[i].vypujcene_knihy.vypujceno_od.rok,
@@ -212,14 +217,15 @@ int nacti_ctenare(Ctenar pole_ctenaru[], int max_ctenaru, const char* nazev_soub
         &pole_ctenaru[i].vypujcene_knihy.vypujceno_do.mesic,
         &pole_ctenaru[i].vypujcene_knihy.vypujceno_do.rok,
         &pole_ctenaru[i].rezervovane_knihy.ID,
+        &pole_ctenaru[i].rezervovane_knihy.ID_knihy,
+        &pole_ctenaru[i].rezervovane_knihy.ID_ctenare,
         &pole_ctenaru[i].rezervovane_knihy.Rezervovano_pro_den.den,
         &pole_ctenaru[i].rezervovane_knihy.Rezervovano_pro_den.mesic,
-        &pole_ctenaru[i].rezervovane_knihy.Rezervovano_pro_den.rok) == 16)
+        &pole_ctenaru[i].rezervovane_knihy.Rezervovano_pro_den.rok) == 20)
     {
         i++;
     }
 
     fclose(fptr);
-    
     return i;
 }

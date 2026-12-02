@@ -1,5 +1,7 @@
 Vývojový deník
 
+https://canva.link/8eoq8jrl7zcpuhh
+
 9.11 - Marek Havel - Dokončení modulu uživatelského rozhraní (ui.h, ui.c). Ovládání šipkami, okna uprostřed obrazovky, přihlášení a registrace, menu podle role, formuláře s kontrolou vstupů (prázdné pole, číslo, max. délka, zakázaný znak ;), hlášky a potvrzení Ano/Ne.
 
 9.11 - Jan Kološ - Definování struktury knihy
