@@ -33,3 +33,5 @@ https://canva.link/8eoq8jrl7zcpuhh
 1.12. - Marek Havel - Přehled knih podle dostupnosti pro vedoucího. Ukládání a načítání výpůjček a čtenářů, data se ukládají po každé akci a načtou se při spuštění.
 
 1.12. - Jakub Lhota - Velké zpřehlednění kódu. Znovu přidání načítání čtenářů a ukládání knihovníků, které někam někdy zmizelo. Nahrazeny všechny printf zprávy při erroru a úspěšném ukládání a načítání, za Markovy uiError a uiSuccess zprávy.
+
+3.12. - Filip Bobvoš - Upravil som diagram PRIDANIE_knihy_1 (Knihovník) a PRIDANIE_knihy (Správca_dat).
