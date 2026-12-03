@@ -4,17 +4,14 @@
 #include "obrazovky.h"
 #include "evidence.h"
 
+
+
 static const MenuItem MENU_CTENARI[] = {
     { "Přidat čtenáře",   pridatCtenare,   ROLE_KNIHOVNIK },
     { "Zobrazit čtenáře", prehledCtenaru,  ROLE_KNIHOVNIK },
     { "Hledat čtenáře",   hledatCtenare,   ROLE_KNIHOVNIK },
     { "Výpůjčky čtenáře", vypujckyCtenare, ROLE_KNIHOVNIK }
 };
-
-static void menuCtenari(Session* s)
-{
-    uiRunMenu("Čtenáři", MENU_CTENARI, sizeof MENU_CTENARI / sizeof MENU_CTENARI[0], "Zpět", s);
-}
 
 static const MenuItem HLAVNI_MENU[] = {
     { "Přehled všech knih", prehledKnih, ROLE_SPRAVCE },
@@ -27,6 +24,12 @@ static const MenuItem HLAVNI_MENU[] = {
     { "Moje rezervace", mojeRezervace, ROLE_CTENAR },
     { "Přehled podle dostupnosti", prehledDostupnosti, ROLE_VEDOUCI },
 };
+
+static void menuCtenari(Session* s)
+{
+    uiRunMenu("Čtenáři", MENU_CTENARI, sizeof MENU_CTENARI / sizeof MENU_CTENARI[0], "Zpět", s);
+}
+
 
 int main(void)
 {
