@@ -35,3 +35,5 @@ https://canva.link/8eoq8jrl7zcpuhh
 1.12. - Jakub Lhota - Velké zpřehlednění kódu. Znovu přidání načítání čtenářů a ukládání knihovníků, které někam někdy zmizelo. Nahrazeny všechny printf zprávy při erroru a úspěšném ukládání a načítání, za Markovy uiError a uiSuccess zprávy.
 
 3.12. - Filip Bobvoš - Upravil som diagram PRIDANIE_knihy_1 (Knihovník) a PRIDANIE_knihy (Správca_dat).
+
+3.12. - Marek Havel - Poslední úpravy před prezentací: oprava menu (pořadí definic v main.c), úprava rezervací na novou strukturu (ID_knihy, ID_ctenare), oprava hlášky při vrácení nevypůjčené knihy a ladění ukládání a načítání čtenářů.
