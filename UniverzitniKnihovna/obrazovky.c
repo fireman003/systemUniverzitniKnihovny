@@ -317,7 +317,7 @@ static void detailKnihy(Session* s, int idKnihy)
         }
         if (s->role == ROLE_CTENAR) {
             Ctenar* ja = najdi_ctenare(s->id);
-            if (ja != NULL && ja->rezervovane_knihy.ID == idKnihy) {
+            if (ja != NULL && ja->rezervovane_knihy.ID_knihy == idKnihy) {
                 volby[n] = "Zrušit rezervaci"; akce[n++] = ZRUSIT;
             }
             else if (k->status == Vypujceno && k->je_rezervovano != Rezervovano) {
@@ -662,12 +662,12 @@ void mojeRezervace(Session* s)
     char popis[300];
     Kniha* k;
 
-    if (c == NULL || c->rezervovane_knihy.ID == 0) {
+    if (c == NULL || c->rezervovane_knihy.ID_knihy == 0) {
         uiMessage("Moje rezervace", "Nemáte žádnou rezervaci.\nRezervovat lze přes Hledat knihu.");
         return;
     }
 
-    k = najdi_knihu(c->rezervovane_knihy.ID);
+    k = najdi_knihu(c->rezervovane_knihy.ID_knihy);
     if (k == NULL) {
         zrus_rezervaci(s->id);
         uiMessage("Moje rezervace", "Rezervovaná kniha už neexistuje, rezervace zrušena.");

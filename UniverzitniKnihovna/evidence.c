@@ -20,14 +20,21 @@ int evidence_nacti(void)
     if (n < 0)
         return 0;
     pocet_knih = n;
-    return 1;
+
+    n = nacti_ctenare(ctenari, MAX_CTENARU, SOUBOR_CTENARU);
+    if (n < 0)
+        return 0;
+    pocet_ctenaru = n;
+
+    return nacti_vypujcky();
 }
 
 int evidence_uloz(void)
 {
-    return uloz_knihy(knihy, pocet_knih, SOUBOR_KNIH);
+    return uloz_knihy(knihy, pocet_knih, SOUBOR_KNIH)
+        && uloz_ctenare(ctenari, pocet_ctenaru, pocet_knih, SOUBOR_CTENARU)
+        && uloz_vypujcky();
 }
-
 /* ======================== Knihy ======================== */
 
 const char* kontrola_knihy(const Kniha* k)
@@ -298,7 +305,7 @@ int vypujcky_ctenare(int id_ctenare, ZaznamVypujcky* vysledky[], int max)
 Ctenar* rezervujici_knihy(int id_knihy)
 {
     for (int i = 0; i < pocet_ctenaru; i++)
-        if (ctenari[i].rezervovane_knihy.ID == id_knihy)
+        if (ctenari[i].rezervovane_knihy.ID_knihy == id_knihy)
             return &ctenari[i];
     return NULL;
 }
@@ -315,7 +322,7 @@ int rezervuj_knihu(int id_ctenare, int id_knihy)
         return EV_NEVYPUJCENA;
     if (k->je_rezervovano == Rezervovano)
         return EV_REZERVOVANA;
-    if (c->rezervovane_knihy.ID != 0)
+    if (c->rezervovane_knihy.ID_knihy != 0)
         return EV_MA_REZERVACI;
 
     v = vypujcka_knihy(id_knihy);
@@ -334,14 +341,15 @@ int zrus_rezervaci(int id_ctenare)
     Ctenar* c = najdi_ctenare(id_ctenare);
     Kniha* k;
 
-    if (c == NULL || c->rezervovane_knihy.ID == 0)
+    if (c == NULL || c->rezervovane_knihy.ID_knihy == 0)
         return EV_NENALEZENO;
 
-    k = najdi_knihu(c->rezervovane_knihy.ID);
+    k = najdi_knihu(c->rezervovane_knihy.ID_knihy);
     if (k != NULL)
         k->je_rezervovano = Nerezervovano;
 
-    c->rezervovane_knihy.ID = 0;
+    c->rezervovane_knihy.ID_knihy = 0;
+    c->rezervovane_knihy.ID_ctenare = 0;
     return EV_OK;
 }
 

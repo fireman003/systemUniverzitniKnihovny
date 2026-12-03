@@ -13,6 +13,11 @@ static const MenuItem MENU_CTENARI[] = {
     { "Výpůjčky čtenáře", vypujckyCtenare, ROLE_KNIHOVNIK }
 };
 
+static void menuCtenari(Session* s)
+{
+    uiRunMenu("Čtenáři", MENU_CTENARI, sizeof MENU_CTENARI / sizeof MENU_CTENARI[0], "Zpět", s);
+}
+
 static const MenuItem HLAVNI_MENU[] = {
     { "Přehled všech knih", prehledKnih, ROLE_SPRAVCE },
     { "Přidat knihu",       pridatKnihu, ROLE_SPRAVCE | ROLE_KNIHOVNIK },
@@ -25,10 +30,7 @@ static const MenuItem HLAVNI_MENU[] = {
     { "Přehled podle dostupnosti", prehledDostupnosti, ROLE_VEDOUCI },
 };
 
-static void menuCtenari(Session* s)
-{
-    uiRunMenu("Čtenáři", MENU_CTENARI, sizeof MENU_CTENARI / sizeof MENU_CTENARI[0], "Zpět", s);
-}
+
 
 
 int main(void)

@@ -4,6 +4,7 @@
 #define MAX_KNIH 10000
 #define SOUBOR_KNIH "knihy.txt"
 #define SOUBOR_VYPUJCEK   "vypujcky.txt"
+#define SOUBOR_CTENARU "ctenari.txt"
 
 #define ID_SPRAVCE        1
 #define ID_VEDOUCI        2
